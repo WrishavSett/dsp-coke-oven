@@ -1,0 +1,53 @@
+@startuml
+title DSP Coke Oven AI Leakage Detection - UML Deployment Diagram
+
+skinparam shadowing false
+
+node "Coke Oven Field Area" {
+  node "IP Camera Network" {
+    artifact "Door Cameras" as DoorCam
+    artifact "Lid Cameras" as LidCam
+    artifact "Offtake Cameras" as OfftakeCam
+  }
+  node "PoE Switches / LAN / VLAN" as Switches
+}
+
+node "Server Room / Control Room" {
+  node "VMS Server" {
+    component "VMS / NVR Application" as VMSApp
+  }
+
+  node "AI Server with GPU" {
+    component "AI Inference Container" as AIContainer
+    component "Backend API Container" as APIContainer
+    component "Dashboard / Frontend Container" as FEContainer
+  }
+
+  database "PostgreSQL / TimescaleDB" as PGDB
+  storage "NAS / Video Storage" as Storage
+}
+
+node "User Workstations" {
+  artifact "Operator Browser" as OperatorBrowser
+  artifact "Expert Review Browser" as ExpertBrowser
+  artifact "Admin Browser" as AdminBrowser
+}
+
+DoorCam --> Switches
+LidCam --> Switches
+OfftakeCam --> Switches
+
+Switches --> VMSApp : RTSP full streams
+Switches --> AIContainer : sampled/live frames
+
+VMSApp --> Storage : full video recording
+AIContainer --> APIContainer : AI events
+APIContainer --> PGDB : metadata / reviews / reports
+APIContainer --> Storage : evidence images / clips / masks
+
+FEContainer --> APIContainer : REST API
+OperatorBrowser --> FEContainer
+ExpertBrowser --> FEContainer
+AdminBrowser --> FEContainer
+
+@enduml

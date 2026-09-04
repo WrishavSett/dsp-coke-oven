@@ -1,0 +1,53 @@
+@startuml
+title DSP Coke Oven AI Leakage Detection - UML Sequence Diagram
+
+skinparam shadowing false
+
+actor "Plant Operator" as Operator
+actor "Plant / CET Expert" as Expert
+
+participant "IP Camera" as Camera
+participant "Frame Sampler" as Sampler
+participant "AI Inference Service" as AI
+participant "ROI Mapping Service" as ROI
+participant "Rule Engine" as Rules
+participant "Backend API" as API
+database "PostgreSQL / TimescaleDB" as DB
+database "Evidence Storage" as Evidence
+participant "Web Dashboard" as Dashboard
+
+Camera -> Sampler : RTSP video frames
+Sampler -> AI : sampled frame / clip
+
+AI -> AI : detect component + visible emission
+AI -> ROI : detection result + timestamp + camera_id
+
+ROI -> ROI : map camera ROI to battery / oven / component
+ROI -> Rules : mapped event
+
+Rules -> Rules : apply exclusions, temporal logic, source uncertainty
+
+alt Clear and countable candidate
+    Rules -> API : create countable leakage candidate
+else Source uncertain / merged plume / operational release
+    Rules -> API : create review-required event
+end
+
+API -> DB : save event metadata
+API -> Evidence : save image / clip / mask overlay
+API -> Dashboard : push event notification
+
+Operator -> Dashboard : view event and evidence
+Dashboard -> API : request event details
+API -> DB : fetch event metadata
+API -> Evidence : fetch evidence files
+API --> Dashboard : return details
+
+Expert -> Dashboard : approve / reject / mark uncertain
+Dashboard -> API : submit expert decision
+API -> DB : update review decision
+API -> DB : update PLD / PLL / PLO report basis
+API -> Evidence : link approved evidence
+API -> Dashboard : updated report status
+
+@enduml

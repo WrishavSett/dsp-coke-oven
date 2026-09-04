@@ -1,0 +1,74 @@
+@startuml
+title DSP Coke Oven AI Leakage Detection - UML Component Diagram
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+actor "Plant Operator" as Operator
+actor "Plant / CET Expert" as Expert
+actor "Admin / Management" as Admin
+
+package "Field Layer" {
+  component "IP Cameras\nDoor / Lid / Offtake Views" as Cameras
+  component "PoE Switches / LAN / VLAN" as Network
+}
+
+package "Video Recording Layer" {
+  component "VMS / NVR Server" as VMS
+  database "Video Storage / NAS\nFull Footage + Evidence Clips" as NAS
+}
+
+package "AI Processing Layer" {
+  component "Frame Sampler" as Sampler
+  component "AI Inference Service" as AI
+  component "Component Detector" as CompDet
+  component "Smoke / Emission Detector" as SmokeDet
+  component "Segmentation / Tracking" as SegTrack
+}
+
+package "Decision Layer" {
+  component "ROI Mapping Service\nCamera -> Battery -> Oven -> Component" as ROI
+  component "Rule Engine\nExclusions + Source Uncertainty" as Rules
+  component "Expert Review Workflow" as Review
+}
+
+package "Application Layer" {
+  component "Backend API\nEvent API / Review API / Report API" as API
+  component "Web Dashboard" as Dashboard
+  database "PostgreSQL / TimescaleDB\nEvents, ROI, Reviews, Reports" as DB
+  database "Evidence Storage\nFrames, Clips, Masks" as Evidence
+  database "Audit Log\nUser Actions + Approval History" as Audit
+}
+
+Cameras --> Network : RTSP stream
+Network --> VMS : full video stream
+Network --> Sampler : sampled / live frames
+
+VMS --> NAS : record full footage
+Sampler --> AI : frames
+AI --> CompDet
+AI --> SmokeDet
+AI --> SegTrack
+
+
+CompDet --> ROI : component detections
+SmokeDet --> ROI : emission candidates
+SegTrack --> ROI : plume masks / tracks
+
+ROI --> Rules : mapped event
+Rules --> Review : uncertain / needs approval
+Rules --> API : countable event candidate
+Review --> API : approved decision
+
+API --> DB
+API --> Evidence
+API --> Audit
+API --> Dashboard
+
+Operator --> Dashboard : view alerts / playback
+Expert --> Dashboard : approve / reject events
+Admin --> Dashboard : reports / system monitoring
+
+Dashboard --> API : requests / updates
+
+@enduml

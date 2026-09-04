@@ -1,0 +1,50 @@
+@startuml
+title DSP Coke Oven AI Leakage Detection - UML Activity Diagram
+
+skinparam shadowing false
+
+start
+
+:Receive video stream from IP camera;
+:Sample frames / clips for AI processing;
+:Run AI inference;
+:Detect component, emission candidate, mask/track;
+
+:Map detection to camera ROI;
+:Identify possible battery, oven range and component;
+
+if (Emission detected?) then (Yes)
+  :Apply temporal persistence check;
+  :Apply exclusion and operation-state logic;
+
+  if (Operational release / steam / non-leak?) then (Yes)
+    :Mark as Do Not Count;
+    :Store evidence and reason;
+  else (No)
+    if (Source clear: door / lid / offtake?) then (Yes)
+      :Create leakage candidate event;
+      :Send to expert review if required;
+    else (No)
+      :Mark as Source Uncertain / Needs Review;
+      :Send to expert review queue;
+    endif
+  endif
+
+  :Plant/CET expert reviews event;
+  if (Expert approves count?) then (Yes)
+    :Update final leakage event;
+    :Use approved event in PLD / PLL / PLO report;
+  else (No)
+    :Reject or keep as uncertain;
+    :Exclude from final percentage calculation;
+  endif
+
+else (No)
+  :No event generated;
+endif
+
+:Update database, evidence storage and audit log;
+:Show status on web dashboard;
+
+stop
+@enduml
