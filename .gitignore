@@ -29,3 +29,9 @@ conda-env/
 
 # Official tender/commercial documents - keep local only
 Documents/Time Lapse Camera Durgapur Steel Plant/
+
+# Large generated tree output
+DSP_CokeOven_tree.txt
+
+# Local README backup
+README_local_backup.md
