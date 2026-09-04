@@ -26,3 +26,6 @@ __pycache__/
 .venv/
 venv/
 conda-env/
+
+# Official tender/commercial documents - keep local only
+Documents/Time Lapse Camera Durgapur Steel Plant/
